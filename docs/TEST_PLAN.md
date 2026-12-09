@@ -17,7 +17,7 @@
 13. Confirm a timed-out provider does not prevent other providers from returning.
 14. Confirm a timed-out AI request produces a clear retry message.
 15. Confirm API keys are not present in browser source or network responses.
-16. Check \`/api/health\`, \`/robots.txt\`, and \`/sitemap.xml\`.
+16. Check /api/health, /robots.txt, and /sitemap.xml.
 
 ## Research quality cases
 
@@ -33,9 +33,9 @@
 
 ## Release gates
 
-- \`npm run typecheck\` passes.
-- \`npm run lint\` passes.
-- \`npm run build\` passes.
+- Typecheck passes.
+- Lint passes.
+- Production build passes.
 - No secrets committed.
 - Research results include clickable source URLs.
 - Weak or conflicting evidence is disclosed.
