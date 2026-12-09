@@ -21,7 +21,7 @@ function decodeHtml(value: string): string {
 
 async function searchDuckDuckGo(question: string): Promise<ResearchSource[]> {
   const params = new URLSearchParams({ q: question });
-  const response = await fetch(\`https://html.duckduckgo.com/html/?\${params}\`, {
+  const response = await fetch(`https://html.duckduckgo.com/html/?${params}`, {
     headers: {
       "User-Agent": "Mozilla/5.0 (compatible; TheDotResearchEngine/2.1; +https://thedotsearch.vercel.app)",
       "Accept": "text/html,application/xhtml+xml"
