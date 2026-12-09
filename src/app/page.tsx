@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Mode = "quick" | "deep" | "perspective" | "philosophy";
@@ -112,7 +113,7 @@ export default function Home() {
   return (
     <main className="shell">
       <header className="topline">
-        <a className="brand" href="/" aria-label="THE DOT home"><span className="mark">●</span><span>THE DOT</span></a>
+        <Link className="brand" href="/" aria-label="THE DOT home"><span className="mark">●</span><span>THE DOT</span></Link>
         <span className="topnote">AN INDEPENDENT SEARCH & THINKING SPACE</span>
       </header>
 
@@ -137,7 +138,7 @@ export default function Home() {
 
         {!result && !error && !loading && (
           <div className="discovery">
-            <div className="section-kicker">TODAY'S DOT <span>·</span> A QUESTION TO EXPLORE</div>
+            <div className="section-kicker">TODAY&apos;S DOT <span>·</span> A QUESTION TO EXPLORE</div>
             <button className="daily-prompt" onClick={() => setQuestion(dailyPrompt)}>{dailyPrompt}<span>↗</span></button>
             <div className="suggestions"><span>START WITH AN IDEA</span>{prompts.slice(0, 4).map((p) => <button key={p} type="button" onClick={() => setQuestion(p)}>{p}</button>)}</div>
           </div>
