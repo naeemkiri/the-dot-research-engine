@@ -1,0 +1,39 @@
+name: Dependency fix validation
+on:
+  push:
+    branches:
+      - fix/dependency-security-2026-12-10
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+      - name: Create dependency audit report
+        if: always()
+        run: npm audit --json > npm-audit.json || true
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-fix-audit
+          path: npm-audit.json
+          retention-days: 7
+      - name: Fail if vulnerabilities remain
+        run: node -e "const a=require('./npm-audit.json'); const n=a.metadata?.vulnerabilities?.total ?? 0; console.log('Remaining vulnerabilities:', n); if(n>0) process.exit(1)"
