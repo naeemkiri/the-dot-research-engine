@@ -1,0 +1,37 @@
+name: Dependency security audit
+
+on:
+  push:
+    branches:
+      - audit/dependency-report-2026-12-10
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out audit branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate temporary lockfile and audit dependencies
+        shell: bash
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit
+          set +e
+          npm audit --json > npm-audit.json
+          audit_exit=$?
+          set -e
+          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({auditExit:${audit_exit},metadata:a.metadata?.vulnerabilities, advisories:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})}))},null,2))"
+      - name: Upload detailed audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-report
+          path: npm-audit.json
+          if-no-files-found: error
+          retention-days: 7
