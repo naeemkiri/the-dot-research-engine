@@ -15,16 +15,13 @@ async function searchWikipedia(question: string): Promise<ResearchSource[]> {
   const params = new URLSearchParams({ action: "query", list: "search", srsearch: question, srlimit: "4", format: "json", origin: "*" });
   const response = await fetch(`https://en.wikipedia.org/w/api.php?${params}`, {
     headers: { "User-Agent": "TheDotResearchEngine/2.0 (philosophical research)" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000)
+    cache: "no-store", signal: AbortSignal.timeout(8000)
   });
   if (!response.ok) return [];
   const data = await response.json();
   return (data.query?.search ?? []).map((item: { title: string; pageid: number; snippet: string }) => ({
-    title: item.title,
-    url: `https://en.wikipedia.org/?curid=${item.pageid}`,
-    publisher: "Wikipedia",
-    excerpt: item.snippet.replace(/<[^>]*>/g, " ")
+    title: item.title, url: `https://en.wikipedia.org/?curid=${item.pageid}`,
+    publisher: "Wikipedia", excerpt: item.snippet.replace(/<[^>]*>/g, " ")
   }));
 }
 
@@ -32,17 +29,14 @@ async function searchCrossref(question: string): Promise<ResearchSource[]> {
   const params = new URLSearchParams({ "query.bibliographic": question, rows: "5", select: "title,author,publisher,URL,DOI,published,abstract" });
   const response = await fetch(`https://api.crossref.org/works?${params}`, {
     headers: { "User-Agent": "TheDotResearchEngine/2.0 (mailto:research@thedotsearch.vercel.app)" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000)
+    cache: "no-store", signal: AbortSignal.timeout(8000)
   });
   if (!response.ok) return [];
   const data = await response.json();
   return (data.message?.items ?? [])
     .filter((item: { title?: string[]; URL?: string }) => item.title?.[0] && item.URL)
     .map((item: { title: string[]; URL: string; publisher?: string; author?: Array<{ family?: string; given?: string }>; abstract?: string }) => ({
-      title: item.title[0],
-      url: item.URL,
-      publisher: item.publisher || "Crossref scholarly record",
+      title: item.title[0], url: item.URL, publisher: item.publisher || "Crossref scholarly record",
       excerpt: [
         item.author?.slice(0, 4).map((author) => [author.given, author.family].filter(Boolean).join(" ")).join(", "),
         item.abstract?.replace(/<[^>]*>/g, " ").slice(0, 900)
@@ -50,12 +44,56 @@ async function searchCrossref(question: string): Promise<ResearchSource[]> {
     }));
 }
 
+function reconstructAbstract(index?: Record<string, number[]>): string {
+  if (!index) return "";
+  const words: string[] = [];
+  for (const [word, positions] of Object.entries(index)) {
+    for (const position of positions) words[position] = word;
+  }
+  return words.filter(Boolean).join(" ").slice(0, 900);
+}
+
+async function searchOpenAlex(question: string): Promise<ResearchSource[]> {
+  const params = new URLSearchParams({
+    search: question, "per-page": "5",
+    select: "id,doi,display_name,publication_year,primary_location,authorships,abstract_inverted_index"
+  });
+  const response = await fetch(`https://api.openalex.org/works?${params}`, {
+    headers: { "User-Agent": "TheDotResearchEngine/2.0 (https://thedotsearch.vercel.app)" },
+    cache: "no-store", signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) return [];
+  const data = await response.json();
+  return (data.results ?? [])
+    .filter((item: { display_name?: string; id?: string }) => item.display_name && item.id)
+    .map((item: {
+      display_name: string; id: string; doi?: string | null; publication_year?: number;
+      primary_location?: { landing_page_url?: string | null; source?: { display_name?: string | null } | null } | null;
+      authorships?: Array<{ author?: { display_name?: string } }>;
+      abstract_inverted_index?: Record<string, number[]>;
+    }) => ({
+      title: item.display_name,
+      url: item.doi || item.primary_location?.landing_page_url || item.id,
+      publisher: item.primary_location?.source?.display_name || "OpenAlex scholarly index",
+      excerpt: [
+        item.publication_year ? String(item.publication_year) : "",
+        item.authorships?.slice(0, 4).map((entry) => entry.author?.display_name).filter(Boolean).join(", "),
+        reconstructAbstract(item.abstract_inverted_index)
+      ].filter(Boolean).join(". ")
+    }));
+}
+
 async function retrieveSources(question: string): Promise<ResearchSource[]> {
-  const results = await Promise.allSettled([searchWikipedia(question), searchCrossref(question)]);
+  const results = await Promise.allSettled([
+    searchWikipedia(question), searchCrossref(question), searchOpenAlex(question)
+  ]);
   const combined = results.flatMap((result) => result.status === "fulfilled" ? result.value : []);
   const unique = new Map<string, ResearchSource>();
-  for (const source of combined) if (!unique.has(source.url)) unique.set(source.url, source);
-  return [...unique.values()].slice(0, 8);
+  for (const source of combined) {
+    const normalizedUrl = source.url.startsWith("http") ? source.url : `https://doi.org/${source.url}`;
+    if (!unique.has(normalizedUrl)) unique.set(normalizedUrl, { ...source, url: normalizedUrl });
+  }
+  return [...unique.values()].slice(0, 10);
 }
 
 function modeInstructions(mode: Mode): string {
@@ -90,14 +128,13 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{ an
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { temperature: 0.4, maxOutputTokens: mode === "quick" ? 900 : 2200 }
     }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(45000)
+    cache: "no-store", signal: AbortSignal.timeout(45000)
   });
 
   if (!response.ok) {
     const rawError = await response.text();
     let providerMessage = rawError;
-    try { const parsed = JSON.parse(rawError); providerMessage = parsed.error?.message || parsed.message || rawError; } catch { /* keep raw provider message for logs */ }
+    try { const parsed = JSON.parse(rawError); providerMessage = parsed.error?.message || parsed.message || rawError; } catch { /* retain provider message for diagnostics */ }
     console.error("THE_DOT_GEMINI_ERROR", JSON.stringify({ status: response.status, message: providerMessage.slice(0, 1000) }));
     throw new Error(`Gemini request failed (${response.status}): ${providerMessage.slice(0, 500)}`);
   }
