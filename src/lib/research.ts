@@ -113,8 +113,7 @@ export async function generateAnswer(
   });
 
   if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Gemini request failed (${response.status}): ${body.slice(0, 240)}`);
+    throw new Error(`Gemini request failed (${response.status}).`);
   }
 
   const data = await response.json();
