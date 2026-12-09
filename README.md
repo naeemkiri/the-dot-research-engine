@@ -5,7 +5,7 @@ THE DOT is an independent search and thinking space for exploring questions, evi
 ## Current experience
 
 - **Quick** — concise answers with a small set of retrieved references.
-- **Deep Research** — a fuller synthesis using Wikipedia search records, Crossref scholarly metadata, and OpenAlex scholarly records.
+- **Deep Research** — a fuller synthesis using public web results through DuckDuckGo alongside Wikipedia search records and scholarly records from Crossref and OpenAlex.
 - **Perspectives** — a structured comparison of competing viewpoints, including assumptions, disagreements, and unresolved questions.
 - **Philosophy** — conceptual reasoning without claiming that a live source search was performed.
 - Daily Discovery prompt and starter questions.
@@ -16,7 +16,7 @@ THE DOT is an independent search and thinking space for exploring questions, evi
 
 ## Research limitations
 
-This is not a comprehensive general-web search engine. Research modes currently retrieve public Wikipedia search results and scholarly records from Crossref and OpenAlex; they do not crawl the open web or ingest full academic papers. Source links should be opened and reviewed directly. AI-generated answers can be wrong or incomplete.
+This is not a comprehensive general-web search engine. Research modes retrieve public DuckDuckGo web-search results, Wikipedia search records, and scholarly metadata from Crossref and OpenAlex. Search snippets and scholarly abstracts are limited previews, not full-page crawling or full-paper access. DuckDuckGo availability and result coverage can vary. Source links should be opened and reviewed directly. AI-generated answers can be wrong or incomplete.
 
 ## Requirements
 
@@ -74,7 +74,7 @@ Never commit `.env.local` or expose API keys in client-side code.
 
 ## Next research-quality phases
 
-1. Add general-web search through a reliable provider, with source quality checks.
+1. Add a dedicated search provider with stronger uptime, richer metadata, and source-quality checks if a no-key search endpoint becomes unreliable.
 2. Add hybrid keyword/vector retrieval and reranking.
 3. Add claim-to-source verification and evaluation datasets.
 4. Consider opt-in accounts and synced history only after privacy and retention design.
