@@ -21,20 +21,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ...result, mode });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected server error.";
+    console.error("THE_DOT_RESEARCH_REQUEST_ERROR", message.slice(0, 1200));
     const statusMatch = message.match(/Gemini request failed \((\d{3})\)/);
-    const status = statusMatch ? Number(statusMatch[1]) : 0;
+    const providerStatus = statusMatch ? Number(statusMatch[1]) : 0;
     let safeMessage = "THE DOT could not complete this request. Please try again.";
     if (message.includes("not configured")) {
       safeMessage = "THE DOT's AI key is missing. Add GEMINI_API_KEY in the Vercel Production environment, then redeploy.";
-    } else if (status === 400 || status === 404) {
-      safeMessage = "The configured Gemini model or request is not available. Check GEMINI_MODEL in Vercel.";
-    } else if (status === 401 || status === 403) {
-      safeMessage = "Google rejected the Gemini API key or denied API access. Check that the key is valid and the Gemini API is enabled.";
-    } else if (status === 429) {
-      safeMessage = "The Gemini free-tier rate limit or quota has been reached. Please wait and try again.";
-    } else if (status === 500 || status === 502 || status === 503 || status === 504) {
+    } else if (providerStatus === 400 || providerStatus === 404) {
+      safeMessage = "Google rejected the Gemini request or model. Please check the configured model and request settings.";
+    } else if (providerStatus === 401 || providerStatus === 403) {
+      safeMessage = "Google rejected the Gemini API key or denied access. Check the key and API access in Google AI Studio.";
+    } else if (providerStatus === 429) {
+      safeMessage = "Google Gemini rejected the request because a free-tier quota or rate limit may have been reached. Check AI Studio's Rate limits page for this project.";
+    } else if (providerStatus === 500 || providerStatus === 502 || providerStatus === 503 || providerStatus === 504) {
       safeMessage = "Google's Gemini service is temporarily unavailable. Please try again shortly.";
     }
-    return NextResponse.json({ error: safeMessage }, { status: 500 });
+    const responseStatus = providerStatus >= 400 && providerStatus < 600 ? providerStatus : 500;
+    return NextResponse.json({ error: safeMessage }, { status: responseStatus });
   }
 }
