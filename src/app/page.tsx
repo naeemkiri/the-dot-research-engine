@@ -45,6 +45,7 @@ export default function Home() {
   const [historyReady, setHistoryReady] = useState(false);
   const [copied, setCopied] = useState(false);
   const [savedCurrent, setSavedCurrent] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   const dailyPrompt = useMemo(() => prompts[(new Date().getUTCDate() + new Date().getUTCMonth()) % prompts.length], []);
   const questionPath = useMemo(() => [
@@ -59,6 +60,8 @@ export default function Home() {
 
   useEffect(() => {
     try {
+      const storedTheme = window.localStorage.getItem("the-dot-theme");
+      if (storedTheme === "dark" || storedTheme === "light") setTheme(storedTheme);
       const savedHistory = window.localStorage.getItem("the-dot-search-history");
       const savedLibrary = window.localStorage.getItem("the-dot-knowledge-library");
       if (savedHistory) setHistory(JSON.parse(savedHistory).slice(0, 8));
@@ -70,6 +73,11 @@ export default function Home() {
       setHistoryReady(true);
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { window.localStorage.setItem("the-dot-theme", theme); } catch { /* Theme still applies for this session. */ }
+  }, [theme]);
 
   useEffect(() => {
     if (!historyReady) return;
@@ -147,11 +155,11 @@ export default function Home() {
   }
 
   return (
-    <main className="shell">
+    <main className="shell" data-theme={theme}>
       <a className="skip-link" href="#main-content">Skip to search</a>
       <header className="topline">
         <Link className="brand" href="/" aria-label="THE DOT home"><span className="mark">●</span><span>THE DOT</span></Link>
-        <span className="topnote">AN INDEPENDENT SEARCH & THINKING SPACE</span>
+        <div className="top-actions"><span className="topnote">AN INDEPENDENT SEARCH & THINKING SPACE</span><button className="theme-toggle" type="button" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-label={"Switch to " + (theme === "light" ? "dark" : "light") + " theme"}><span aria-hidden="true">{theme === "light" ? "◐" : "☼"}</span>{theme === "light" ? "DARK" : "LIGHT"}</button></div>
       </header>
 
       <section className="hero" id="main-content">
