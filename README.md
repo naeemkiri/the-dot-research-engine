@@ -5,7 +5,7 @@ THE DOT is an independent search and thinking space for exploring questions, evi
 ## Current experience
 
 - **Quick** — concise answers with a small set of retrieved references.
-- **Deep Research** — a more detailed synthesis using Wikipedia search records and Crossref scholarly metadata.
+- **Deep Research** — a fuller synthesis using Wikipedia search records, Crossref scholarly metadata, and OpenAlex scholarly records.
 - **Perspectives** — a structured comparison of competing viewpoints, including assumptions, disagreements, and unresolved questions.
 - **Philosophy** — conceptual reasoning without claiming that a live source search was performed.
 - Daily Discovery prompt and starter questions.
@@ -16,7 +16,7 @@ THE DOT is an independent search and thinking space for exploring questions, evi
 
 ## Research limitations
 
-This is not a comprehensive general-web search engine. Research mode currently retrieves public Wikipedia search snippets and Crossref scholarly records; it does not crawl the open web or ingest full academic papers. Source links should be opened and reviewed directly. AI-generated answers can be wrong or incomplete.
+This is not a comprehensive general-web search engine. Research modes currently retrieve public Wikipedia search results and scholarly records from Crossref and OpenAlex; they do not crawl the open web or ingest full academic papers. Source links should be opened and reviewed directly. AI-generated answers can be wrong or incomplete.
 
 ## Requirements
 
@@ -74,11 +74,10 @@ Never commit `.env.local` or expose API keys in client-side code.
 
 ## Next research-quality phases
 
-1. Add additional open scholarly indexes and primary-source repositories.
-2. Add general-web search through a reliable provider, with source quality checks.
-3. Add hybrid keyword/vector retrieval and reranking.
-4. Add claim-to-source verification and evaluation datasets.
-5. Consider opt-in accounts and synced history only after privacy and retention design.
+1. Add general-web search through a reliable provider, with source quality checks.
+2. Add hybrid keyword/vector retrieval and reranking.
+3. Add claim-to-source verification and evaluation datasets.
+4. Consider opt-in accounts and synced history only after privacy and retention design.
 
 ## Deployment safety
 
