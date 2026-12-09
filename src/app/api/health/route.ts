@@ -8,7 +8,7 @@ export async function GET() {
   return NextResponse.json({
     status: configured ? "ready" : "needs_configuration",
     provider: "Google Gemini API",
-    model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     apiKeyConfigured: configured,
     researchSources: ["Wikipedia", "Crossref"]
   }, { status: configured ? 200 : 503 });
