@@ -113,7 +113,20 @@ export async function generateAnswer(
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini request failed (${response.status}).`);
+    const rawError = await response.text();
+    let providerMessage = rawError;
+    try {
+      const parsedError = JSON.parse(rawError);
+      providerMessage = parsedError.error?.message || parsedError.message || rawError;
+    } catch {
+      // Keep the original response text for diagnostics.
+    }
+    console.error("THE_DOT_GEMINI_ERROR", JSON.stringify({
+      status: response.status,
+      statusText: response.statusText,
+      message: providerMessage.slice(0, 1200)
+    }));
+    throw new Error(`Gemini request failed (${response.status}): ${providerMessage.slice(0, 500)}`);
   }
 
   const data = await response.json();
