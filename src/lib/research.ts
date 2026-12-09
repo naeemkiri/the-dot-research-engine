@@ -89,7 +89,7 @@ export async function generateAnswer(
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not configured. Add a free Gemini API key in the Vercel environment settings.");
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const researchSources = mode === "research" ? await retrieveSources(question) : [];
   const sourceContext = researchSources.length
     ? researchSources.map((source, index) => `[${index + 1}] ${source.title}\nPublisher: ${source.publisher}\nURL: ${source.url}\nMaterial: ${source.excerpt || "No abstract or excerpt supplied."}`).join("\n\n")
@@ -109,7 +109,7 @@ export async function generateAnswer(
       generationConfig: { temperature: 0.4, maxOutputTokens: 1800 }
     }),
     cache: "no-store",
-    signal: AbortSignal.timeout(45000)
+    signal: AbortSignal.timeout(20000)
   });
 
   if (!response.ok) {
