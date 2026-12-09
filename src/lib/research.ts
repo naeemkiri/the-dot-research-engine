@@ -181,6 +181,7 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
     ? selectedSources.map((source, index) => "[" + (index + 1) + "] " + source.title + "\nPublisher: " + source.publisher + "\nURL: " + source.url + "\nMaterial: " + (source.excerpt || "No abstract or excerpt supplied.")).join("\n\n")
     : "No external source material was retrieved for this question.";
   const prompt = CORE_PROMPT + "\n\nMode instructions: " + modeInstructions(mode) + "\n\nUser question: " + question + "\n\nRetrieved research material:\n" + sourceContext + "\n\nIf research sources are unavailable or irrelevant, say so plainly and answer only as a reasoned overview. Do not invent citations.";
+  console.info("THE_DOT_GEMINI_REQUEST_STARTED", JSON.stringify({ mode, model, sourceCount: selectedSources.length, thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }));
 
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
     method: "POST",
@@ -188,9 +189,9 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: CORE_PROMPT }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.4, maxOutputTokens: mode === "quick" ? 900 : 1800 }
+      generationConfig: { thinkingConfig: { thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }, maxOutputTokens: mode === "quick" ? 900 : 1800 }
     }),
-    cache: "no-store", signal: AbortSignal.timeout(32000)
+    cache: "no-store", signal: AbortSignal.timeout(37000)
   });
 
   if (!response.ok) {
