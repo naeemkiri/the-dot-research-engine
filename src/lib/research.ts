@@ -15,13 +15,13 @@ If retrieval is weak or irrelevant, disclose that instead of presenting speculat
 function decodeHtml(value: string): string {
   return value
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
-    .replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 async function searchDuckDuckGo(question: string): Promise<ResearchSource[]> {
   const params = new URLSearchParams({ q: question });
-  const response = await fetch(`https://html.duckduckgo.com/html/?${params}`, {
+  const response = await fetch(\`https://html.duckduckgo.com/html/?\${params}\`, {
     headers: {
       "User-Agent": "Mozilla/5.0 (compatible; TheDotResearchEngine/2.1; +https://thedotsearch.vercel.app)",
       "Accept": "text/html,application/xhtml+xml"
@@ -30,8 +30,8 @@ async function searchDuckDuckGo(question: string): Promise<ResearchSource[]> {
   });
   if (!response.ok) return [];
   const html = await response.text();
-  const links = [...html.matchAll(/<a\\b([^>]*class="[^"]*result__a[^"]*"[^>]*)>([\\s\\S]*?)<\\/a>/gi)];
-  const snippets = [...html.matchAll(/<a\\b[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
+  const links = [...html.matchAll(/<a\b([^>]*class="[^"]*result__a[^"]*"[^>]*)>([\s\S]*?)<\/a>/gi)];
+  const snippets = [...html.matchAll(/<a\b[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/gi)];
   return links.slice(0, 6).flatMap((match, index) => {
     const href = match[1].match(/href="([^"]+)"/i)?.[1];
     if (!href) return [];
@@ -41,11 +41,11 @@ async function searchDuckDuckGo(question: string): Promise<ResearchSource[]> {
       const redirect = parsed.searchParams.get("uddg");
       if (redirect) url = redirect;
     } catch { return []; }
-    if (!/^https?:\\/\\//i.test(url)) return [];
+    if (!/^https?:\/\//i.test(url)) return [];
     return [{
       title: decodeHtml(match[2]),
       url,
-      publisher: (() => { try { return new URL(url).hostname.replace(/^www\\./, ""); } catch { return "Web result"; } })(),
+      publisher: (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "Web result"; } })(),
       excerpt: snippets[index] ? decodeHtml(snippets[index][1]) : "Web search result. Open the page to review the original material."
     }];
   }).filter((item) => item.title.length > 0);
