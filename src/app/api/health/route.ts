@@ -10,7 +10,7 @@ export async function GET() {
     provider: "Google Gemini API",
     model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
     apiKeyConfigured: configured,
-    researchSources: ["Wikipedia", "Crossref", "OpenAlex"],
+    researchSources: ["DuckDuckGo web search", "Wikipedia", "Crossref", "OpenAlex"],
     supportedModes: ["quick", "deep", "perspective", "philosophy"]
   }, { status: configured ? 200 : 503 });
 }
