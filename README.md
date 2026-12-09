@@ -34,44 +34,27 @@ This is not a comprehensive general-web search engine. Research modes retrieve p
 
 ## Run locally
 
-\`\`\`bash
-npm install
-cp .env.example .env.local
-# Add GEMINI_API_KEY to .env.local
-npm run dev
-\`\`\`
-
-Open http://localhost:3000.
+Install dependencies with npm install, copy .env.example to .env.local, add GEMINI_API_KEY, and run npm run dev.
 
 ## Checks
 
-\`\`\`bash
-npm run typecheck
-npm run lint
-npm run build
-\`\`\`
+Run npm run typecheck, npm run lint, and npm run build before release.
 
 ## API
 
-\`POST /api/research\`
+POST /api/research accepts a question and one of the supported modes: quick, deep, perspective, or philosophy.
 
-\`\`\`json
-{ "question": "What is consciousness?", "mode": "perspective" }
-\`\`\`
-
-Supported modes: \`quick\`, \`deep\`, \`perspective\`, \`philosophy\`.
-
-\`GET /api/health\` reports key configuration, model, source providers, and supported modes.
+GET /api/health reports key configuration, model, source providers, and supported modes.
 
 ## Environment variables
 
 | Variable | Required | Purpose |
 |---|---:|---|
-| \`GEMINI_API_KEY\` | Yes | Server-side Gemini API access |
-| \`GEMINI_MODEL\` | No | Defaults to \`gemini-3.8-flash\` |
-| \`DOT_MAX_QUESTION_LENGTH\` | No | Defaults to 1200 |
+| GEMINI_API_KEY | Yes | Server-side Gemini API access |
+| GEMINI_MODEL | No | Defaults to gemini-3.8-flash |
+| DOT_MAX_QUESTION_LENGTH | No | Defaults to 1200 |
 
-Never commit \`.env.local\` or expose API keys in client-side code.
+Never commit .env.local or expose API keys in client-side code.
 
 ## Research principles
 
@@ -86,7 +69,7 @@ Never commit \`.env.local\` or expose API keys in client-side code.
 
 ## SEO and discovery
 
-The site publishes canonical metadata, Open Graph and Twitter metadata, structured WebSite data, a robots policy, and an XML sitemap at \`/sitemap.xml\`.
+The site publishes canonical metadata, Open Graph and Twitter metadata, structured WebSite data, a robots policy, and an XML sitemap at /sitemap.xml.
 
 ## Deployment safety
 
