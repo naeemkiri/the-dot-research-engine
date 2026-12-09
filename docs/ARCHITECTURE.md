@@ -1,6 +1,5 @@
 # Architecture
 
-\`\`\`text
 Browser
   |-- Search UI (Quick / Deep Research / Perspectives / Philosophy)
   |-- Local recent-question history
@@ -31,7 +30,6 @@ GET /api/health
   |-- AI key configuration status
   |-- model and provider inventory
   |-- supported modes
-\`\`\`
 
 ## Trust boundaries
 
