@@ -6,9 +6,9 @@ An independent philosophical search and research engine. This repository is inte
 
 - Minimal search-first interface
 - Server-side API route (keys never sent to the browser)
-- Optional live web research through Brave Search
+- Live web research through OpenAI's built-in Responses API web search
 - AI synthesis through the OpenAI Responses API
-- Source links displayed separately from the answer
+- Source links displayed from search citations
 - Clear distinction between evidence, interpretation and uncertainty
 - Input validation and safe error responses
 
@@ -17,15 +17,14 @@ This is a **starter implementation**, not a finished production research system.
 ## Requirements
 
 - Node.js 20.9+
-- OpenAI API key
-- Brave Search API key for web research
+- OpenAI API key with API access and billing/credits enabled for the selected model and web search
 
 ## Run locally
 
 ```bash
 npm install
 cp .env.example .env.local
-# Add your keys to .env.local
+# Add your OpenAI key to .env.local
 npm run dev
 ```
 
@@ -52,20 +51,19 @@ npm run build
 
 Modes:
 - `reason`: conceptual/philosophical reasoning without web search
-- `research`: perform a web search, then synthesize the retrieved results
+- `research`: use OpenAI's built-in live web search, then synthesize the retrieved results
 
 The API returns:
 - `answer`: grounded answer text
-- `sources`: source title, URL, and publisher/domain
+- `sources`: cited source title, URL, and publisher/domain
 - `mode`: mode used
 
 ## Environment variables
 
 | Variable | Required | Purpose |
 |---|---:|---|
-| `OPENAI_API_KEY` | Yes | Server-side AI access |
+| `OPENAI_API_KEY` | Yes | Server-side AI and built-in web search access |
 | `OPENAI_MODEL` | No | Defaults to `gpt-5-mini` |
-| `BRAVE_SEARCH_API_KEY` | For research mode | Live web search |
 | `DOT_MAX_QUESTION_LENGTH` | No | Defaults to 1200 |
 
 Never commit `.env.local` or expose API keys in client-side code.
@@ -74,7 +72,7 @@ Never commit `.env.local` or expose API keys in client-side code.
 
 1. Separate documented evidence from interpretation and hypothesis.
 2. Do not invent quotations, studies, citations, authors, or URLs.
-3. For current or factual claims, prefer retrieved sources and link them.
+3. For current or factual claims, use retrieved sources and link them.
 4. A source link is not proof that every generated claim is supported; review citations before publication.
 5. State uncertainty and disagreement where relevant.
 6. If retrieval is weak, say so instead of presenting speculation as fact.
