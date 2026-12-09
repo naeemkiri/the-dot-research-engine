@@ -58,7 +58,7 @@ export default function Home() {
             <button type="button" className={mode === "research" ? "selected" : ""} onClick={() => setMode("research")}>Research</button>
             <button type="button" className={mode === "reason" ? "selected" : ""} onClick={() => setMode("reason")}>Reason</button>
           </div>
-          <span>{mode === "research" ? "Search the web and synthesize sources" : "Explore the idea through reasoning"}</span>
+          <span>{mode === "research" ? "Search scholarly records and reference sources" : "Explore the idea through reasoning"}</span>
         </div>
         {!result && !error && <div className="suggestions"><span>EXPLORE</span>{prompts.map((p) => <button key={p} onClick={() => setQuestion(p)}>{p}</button>)}</div>}
         {error && <p className="error" role="alert">{error}</p>}
