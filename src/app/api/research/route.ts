@@ -4,6 +4,7 @@ import { generateAnswer } from "@/lib/research";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const RequestSchema = z.object({
   question: z.string().trim().min(3).max(Number(process.env.DOT_MAX_QUESTION_LENGTH || 1200)),
