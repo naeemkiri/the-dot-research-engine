@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - build-the-dot-android-apk
+      - android-branding-release
     paths:
       - 'android-wrapper/**'
       - '.github/workflows/android-apk.yml'
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build branded debug APK
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,6 +45,72 @@ jobs:
           printf '<!doctype html><html><head><meta charset="utf-8"></head><body>Loading THE DOT…</body></html>' > www/index.html
           npx cap add android
 
+      - name: Apply THE DOT icon and splash branding
+        working-directory: android-wrapper
+        run: |
+          RES="android/app/src/main/res"
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26" "$RES/values"
+          cat > "$RES/drawable/dot_mark.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="216dp"
+              android:height="216dp"
+              android:viewportWidth="216"
+              android:viewportHeight="216">
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#404040"
+                  android:strokeWidth="2"
+                  android:pathData="M108,25 A83,83 0 1,1 107.9,25" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.5"
+                  android:pathData="M108,58 A50,50 0 1,1 107.9,58" />
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M108,83 A25,25 0 1,1 107.9,83" />
+          </vector>
+          EOF
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/dot_icon_background" />
+              <foreground android:drawable="@drawable/dot_mark" />
+          </adaptive-icon>
+          EOF
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          cat > "$RES/drawable/splash.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@color/dot_icon_background" />
+              <item android:drawable="@drawable/dot_mark" android:gravity="center" />
+          </layer-list>
+          EOF
+          cat > "$RES/values/dot_branding.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="dot_icon_background">#050505</color>
+          </resources>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/res/values/styles.xml")
+          s = p.read_text()
+          pattern = r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>'
+          replacement = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@color/dot_icon_background</item>
+                  <item name="windowSplashScreenBackground">@color/dot_icon_background</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/dot_mark</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>"""
+          updated, count = re.subn(pattern, replacement, s, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit("Could not find the generated launch theme in styles.xml")
+          p.write_text(updated)
+          PY
+
       - name: Build APK
         working-directory: android-wrapper/android
         run: |
@@ -53,7 +120,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: the-dot-android-debug-apk
+          name: the-dot-android-branded-debug-apk
           path: android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
