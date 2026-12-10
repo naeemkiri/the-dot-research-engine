@@ -224,11 +224,11 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
     if (selectedSources.length > 0) {
       const digest = selectedSources.map((source, index) => {
         const material = source.excerpt || "No abstract or excerpt was supplied by this provider.";
-        return "[" + (index + 1) + "] [" + source.title + "](" + source.url + ") — " + source.publisher + "\\n" + material;
-      }).join("\\n\\n");
+        return "[" + (index + 1) + "] [" + source.title + "](" + source.url + ") — " + source.publisher + "\n" + material;
+      }).join("\n\n");
       console.warn("THE_DOT_RETURNING_RESEARCH_ONLY_FALLBACK", JSON.stringify({ mode, sourceCount: selectedSources.length }));
       return {
-        answer: "## Research material collected — AI synthesis unavailable\\n\\nTHE DOT retrieved the following material, but its AI answer service is currently unavailable or rate-limited. This is a source digest, not a generated analysis; review the original sources before drawing conclusions.\\n\\n" + digest,
+        answer: "## Research material collected — AI synthesis unavailable\n\nTHE DOT retrieved the following material, but its AI answer service is currently unavailable or rate-limited. This is a source digest, not a generated analysis; review the original sources before drawing conclusions.\n\n" + digest,
         sources: selectedSources.map(({ title, url, publisher }) => ({ title, url, publisher })),
         researchStatus: { searched: true, sourceCount: selectedSources.length, providers: retrieval.providers }
       };
