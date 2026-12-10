@@ -183,24 +183,44 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
   const prompt = CORE_PROMPT + "\n\nMode instructions: " + modeInstructions(mode) + "\n\nUser question: " + question + "\n\nRetrieved research material:\n" + sourceContext + "\n\nIf research sources are unavailable or irrelevant, say so plainly and answer only as a reasoned overview. Do not invent citations.";
   console.info("THE_DOT_GEMINI_REQUEST_STARTED", JSON.stringify({ mode, model, sourceCount: selectedSources.length, thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }));
 
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: CORE_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { thinkingConfig: { thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }, maxOutputTokens: mode === "quick" ? 900 : 1800 }
-    }),
-    cache: "no-store", signal: AbortSignal.timeout(37000)
-  });
+  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+  const models = [...new Set([model, fallbackModel])];
+  let response: Response | undefined;
+  let lastFailure = "";
 
-  if (!response.ok) {
-    const rawError = await response.text();
-    let providerMessage = rawError;
-    try { const parsed = JSON.parse(rawError); providerMessage = parsed.error?.message || parsed.message || rawError; } catch { /* retain provider message for diagnostics */ }
-    console.error("THE_DOT_GEMINI_ERROR", JSON.stringify({ status: response.status, message: providerMessage.slice(0, 1000) }));
-    throw new Error("Gemini request failed (" + response.status + "): " + providerMessage.slice(0, 500));
+  for (const candidate of models) {
+    try {
+      const attempt = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + candidate + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: CORE_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { thinkingConfig: { thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }, maxOutputTokens: mode === "quick" ? 900 : 1800 }
+        }),
+        cache: "no-store", signal: AbortSignal.timeout(16000)
+      });
+
+      if (attempt.ok) {
+        response = attempt;
+        if (candidate !== model) console.warn("THE_DOT_GEMINI_FALLBACK_SUCCEEDED", JSON.stringify({ primaryModel: model, fallbackModel: candidate }));
+        break;
+      }
+
+      const rawError = await attempt.text();
+      let providerMessage = rawError;
+      try { const parsed = JSON.parse(rawError); providerMessage = parsed.error?.message || parsed.message || rawError; } catch { /* retain provider message for diagnostics */ }
+      lastFailure = "Gemini request failed (" + attempt.status + "): " + providerMessage.slice(0, 500);
+      console.error("THE_DOT_GEMINI_ERROR", JSON.stringify({ status: attempt.status, model: candidate, message: providerMessage.slice(0, 500) }));
+
+      if (attempt.status === 401 || attempt.status === 403) break;
+    } catch (error) {
+      lastFailure = error instanceof Error ? error.message : "Gemini request failed.";
+      console.error("THE_DOT_GEMINI_ATTEMPT_FAILED", JSON.stringify({ model: candidate, message: lastFailure.slice(0, 300) }));
+    }
   }
+
+  if (!response) throw new Error(lastFailure || "Gemini request failed for all configured models.");
 
   const data = await response.json();
   const answer = (data.candidates?.[0]?.content?.parts ?? []).map((part: { text?: string }) => part.text ?? "").join("\n").trim();
