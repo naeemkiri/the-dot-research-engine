@@ -141,8 +141,8 @@ jobs:
               raise SystemExit("Could not find Android buildTypes block.")
           s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
           import re
-          pattern = r"(buildTypes\\s*\\{[\\s\\S]*?release\\s*\\{)"
-          updated, count = re.subn(pattern, r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
+          pattern = r"(buildTypes\s*\{[\s\S]*?release\s*\{)"
+          updated, count = re.subn(pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
           if count != 1:
               raise SystemExit("Could not find release build type inside buildTypes.")
           p.write_text(s)
