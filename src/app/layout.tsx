@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const siteUrl = "https://dotsearch.vercel.app";
+const siteUrl = "https://thedotsearch.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

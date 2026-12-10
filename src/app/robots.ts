@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 
+const siteUrl = "https://thedotsearch.vercel.app";
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://dotsearch.vercel.app/sitemap.xml"
+    sitemap: siteUrl + "/sitemap.xml"
   };
 }
