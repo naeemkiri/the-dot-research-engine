@@ -80,7 +80,7 @@ jobs:
           </adaptive-icon>
           EOF
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          cat > "$RES/drawable/splash.xml" <<'EOF'
+          cat > "$RES/drawable/dot_splash.xml" <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item android:drawable="@color/dot_icon_background" />
