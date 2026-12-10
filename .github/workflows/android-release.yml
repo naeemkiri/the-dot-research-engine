@@ -1,0 +1,166 @@
+name: Build THE DOT Android Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build signed Android App Bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-wrapper
+    steps:
+      - name: Check signing secrets
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub Actions secret for $name."
+              exit 1
+            fi
+          done
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create Android project
+        run: |
+          mkdir -p www
+          printf '<!doctype html><html><head><meta charset="utf-8"></head><body>Loading THE DOT…</body></html>' > www/index.html
+          npx cap add android
+
+      - name: Apply THE DOT icon and splash branding
+        run: |
+          RES="android/app/src/main/res"
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26" "$RES/values"
+          cat > "$RES/drawable/dot_mark.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="216dp" android:height="216dp"
+              android:viewportWidth="216" android:viewportHeight="216">
+              <path android:fillColor="#00000000" android:strokeColor="#404040"
+                  android:strokeWidth="2" android:pathData="M108,25 A83,83 0 1,1 107.9,25" />
+              <path android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.5" android:pathData="M108,58 A50,50 0 1,1 107.9,58" />
+              <path android:fillColor="#FFFFFF" android:pathData="M108,83 A25,25 0 1,1 107.9,83" />
+          </vector>
+          EOF
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/dot_icon_background" />
+              <foreground android:drawable="@drawable/dot_mark" />
+          </adaptive-icon>
+          EOF
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          cat > "$RES/drawable/dot_splash.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@color/dot_icon_background" />
+              <item android:drawable="@drawable/dot_mark" android:gravity="center" />
+          </layer-list>
+          EOF
+          cat > "$RES/values/dot_branding.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="dot_icon_background">#050505</color></resources>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/res/values/styles.xml")
+          s = p.read_text()
+          pattern = r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>'
+          replacement = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@color/dot_icon_background</item>
+                  <item name="windowSplashScreenBackground">@color/dot_icon_background</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/dot_mark</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>"""
+          updated, count = re.subn(pattern, replacement, s, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit("Could not find generated launch theme")
+          p.write_text(updated)
+          PY
+
+      - name: Prepare signing key
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/the-dot-release-key.jks"
+          test -s "$RUNNER_TEMP/the-dot-release-key.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/the-dot-release-key.jks" >> "$GITHUB_ENV"
+
+      - name: Configure release signing
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "signingConfigs" in s:
+              raise SystemExit("Unexpected existing signing configuration; review generated Gradle file.")
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+          """
+          if "buildTypes {" not in s:
+              raise SystemExit("Could not find Android buildTypes block.")
+          s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+          if "release {" not in s:
+              raise SystemExit("Could not find release build type.")
+          s = s.replace("release {", "release {\n            signingConfig signingConfigs.release", 1)
+          p.write_text(s)
+          PY
+          {
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "KEY_ALIAS=$KEY_ALIAS"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed Android App Bundle
+        working-directory: android-wrapper/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Upload signed App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-dot-android-release-aab
+          path: android-wrapper/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
