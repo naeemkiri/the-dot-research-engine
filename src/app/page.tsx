@@ -264,7 +264,7 @@ export default function Home() {
         )}
       </section>
 
-      <footer><span>Created by Naeem Zulfiqar Ali</span><span>THINK DEEPER. QUESTION MORE. FIND YOUR DOT.</span></footer>
+      <footer><span>Project by ITZKEYDE</span><span>THINK DEEPER. QUESTION MORE. FIND YOUR DOT.</span></footer>
     </main>
   );
 }
