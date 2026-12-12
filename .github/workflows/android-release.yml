@@ -1,4 +1,4 @@
-name: Build THE DOT Android Release
+name: Build THE DOT Search Android Release
 
 on:
   workflow_dispatch:
@@ -49,10 +49,10 @@ jobs:
       - name: Create Android project
         run: |
           mkdir -p www
-          printf '<!doctype html><html><head><meta charset="utf-8"></head><body>Loading THE DOT…</body></html>' > www/index.html
+          printf '<!doctype html><html><head><meta charset="utf-8"></head><body>Loading THE DOT Search…</body></html>' > www/index.html
           npx cap add android
 
-      - name: Apply THE DOT icon and splash branding
+      - name: Apply THE DOT Search icon and splash branding
         run: |
           RES="android/app/src/main/res"
           mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26" "$RES/values"
