@@ -182,3 +182,9 @@ footer.site-footer .social-icon:focus-visible{outline:2px solid var(--accent);ou
   .result-actions{gap:7px}
   .result-actions button{padding:8px 10px}
 }
+
+
+/* Evidence and perspectives framing for every research result. */
+.evidence-intro{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--surface);padding:14px 16px;margin:0 0 18px}
+.evidence-intro strong{font:10px 'DM Mono',monospace;letter-spacing:.12em;color:var(--accent)}
+.evidence-intro span{font-size:12px;line-height:1.6;color:var(--muted)}
