@@ -24,7 +24,7 @@ Structured JSON response
   |-- source list (title, URL, publisher)
   |-- source coverage status
   v
-THE DOT result view
+THE DOT Search result view
 
 GET /api/health
   |-- AI key configuration status
