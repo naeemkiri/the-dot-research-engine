@@ -2,7 +2,7 @@
   "name": "the-dot-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Android wrapper for THE DOT",
+  "description": "Android wrapper for THE DOT Search",
   "scripts": {
     "android:sync": "cap sync android"
   },
