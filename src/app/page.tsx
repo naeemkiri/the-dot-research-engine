@@ -63,6 +63,7 @@ export default function Home() {
   const [mode, setMode] = useState<Mode>("deep");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
+  const [validation, setValidation] = useState("");
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [saved, setSaved] = useState<SavedItem[]>([]);
@@ -128,7 +129,9 @@ export default function Home() {
 
   async function runSearch(nextQuestion = question, nextMode = mode) {
     const clean = nextQuestion.trim();
-    if (clean.length < 3 || loading) return;
+    if (clean.length < 3) { setValidation("Please enter at least 3 characters to search."); return; }
+    if (loading) return;
+    setValidation("");
     setQuestion(clean);
     setMode(nextMode);
     setLoading(true);
@@ -155,6 +158,8 @@ export default function Home() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (question.trim().length < 3) { setValidation("Please enter at least 3 characters to search."); return; }
+    setValidation("");
     void runSearch();
   }
 
@@ -249,9 +254,10 @@ export default function Home() {
 
         <form className="search" onSubmit={submit}>
           <label className="sr-only" htmlFor="question">Ask THE DOT Search</label>
-          <input id="question" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="What are you trying to understand?" maxLength={1200} />
-          <button type="submit" disabled={loading || question.trim().length < 3} aria-label="Search">{loading ? <span className="spinner" /> : "→"}</button>
+          <input id="question" value={question} onChange={(e) => { setQuestion(e.target.value); if (e.target.value.trim().length >= 3) setValidation(""); }} placeholder="What are you trying to understand?" maxLength={1200} aria-invalid={Boolean(validation)} aria-describedby={validation ? "search-validation" : undefined} />
+          <button type="submit" disabled={loading} aria-label="Search">{loading ? <span className="spinner" /> : "→"}</button>
         </form>
+        {validation && <p className="input-validation" id="search-validation" role="alert">{validation}</p>}
 
         <div className="mode-grid" role="group" aria-label="Choose a search mode">
           {modes.map((item) => (
