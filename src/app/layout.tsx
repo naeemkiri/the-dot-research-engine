@@ -22,10 +22,12 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "THE DOT",
     type: "website",
-    locale: "en_US"
+    locale: "en_US",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "THE DOT — Search beyond the obvious" }]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/opengraph-image"],
     title: "THE DOT — Search, Research & Explore Ideas",
     description: "Question. Explore. Understand. A space for deeper questions and discovery."
   }
