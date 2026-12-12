@@ -133,3 +133,10 @@ footer{border-top-color:var(--line);color:var(--muted)}
 .social-share a,.social-share button{font:11px 'DM Sans',sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:30px;padding:8px 12px;cursor:pointer}
 .social-share a:hover,.social-share button:hover{background:var(--surface-alt)}
 @media(max-width:600px){.social-share{flex-direction:column;gap:16px}.social-follow,.social-actions{gap:8px}.social-label{width:100%}}
+
+
+/* Footer now groups THE DOT sharing and creator profiles with its venture credit. */
+footer.site-footer{display:block;margin-top:auto;border-top:1px solid var(--line);padding-top:0}
+footer.site-footer .social-share{margin:0;border-top:0;padding:22px 0}
+footer.site-footer .footer-bottom{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:14px 0 2px;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:.06em}
+@media(max-width:600px){footer.site-footer .footer-bottom{flex-direction:column}}
