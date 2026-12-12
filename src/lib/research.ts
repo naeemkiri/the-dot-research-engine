@@ -5,7 +5,7 @@ type ProviderName = "DuckDuckGo" | "Wikipedia" | "Crossref" | "OpenAlex";
 type ProviderReport = { name: ProviderName; status: "ok" | "empty" | "unavailable"; count: number };
 
 const CORE_PROMPT = [
-  "You are THE DOT, an independent search and philosophical research assistant.",
+  "You are THE DOT Search, an independent search and philosophical research assistant.",
   "Be clear, curious, precise and intellectually honest.",
   "Distinguish documented evidence, reasoned interpretation and unproven hypotheses.",
   "Never invent quotations, studies, authors, citations, source titles or URLs.",
@@ -138,7 +138,7 @@ async function retrieveSources(question: string): Promise<{ sources: ResearchSou
       combined.push(...result.value);
     } else {
       providers.push({ name: tasks[index].name, status: "unavailable", count: 0 });
-      console.warn("THE_DOT_SOURCE_UNAVAILABLE", tasks[index].name, result.reason instanceof Error ? result.reason.message : "Provider error");
+      console.warn("THE_DOT_SEARCH_SOURCE_UNAVAILABLE", tasks[index].name, result.reason instanceof Error ? result.reason.message : "Provider error");
     }
   });
   const unique = new Map<string, ResearchSource>();
@@ -181,7 +181,7 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
     ? selectedSources.map((source, index) => "[" + (index + 1) + "] " + source.title + "\nPublisher: " + source.publisher + "\nURL: " + source.url + "\nMaterial: " + (source.excerpt || "No abstract or excerpt supplied.")).join("\n\n")
     : "No external source material was retrieved for this question.";
   const prompt = CORE_PROMPT + "\n\nMode instructions: " + modeInstructions(mode) + "\n\nUser question: " + question + "\n\nRetrieved research material:\n" + sourceContext + "\n\nIf research sources are unavailable or irrelevant, say so plainly and answer only as a reasoned overview. Do not invent citations.";
-  console.info("THE_DOT_GEMINI_REQUEST_STARTED", JSON.stringify({ mode, model, sourceCount: selectedSources.length, thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }));
+  console.info("THE_DOT_SEARCH_GEMINI_REQUEST_STARTED", JSON.stringify({ mode, model, sourceCount: selectedSources.length, thinkingLevel: mode === "deep" ? "MEDIUM" : "LOW" }));
 
   const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
   const models = [...new Set([model, fallbackModel])];
@@ -203,7 +203,7 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
 
       if (attempt.ok) {
         response = attempt;
-        if (candidate !== model) console.warn("THE_DOT_GEMINI_FALLBACK_SUCCEEDED", JSON.stringify({ primaryModel: model, fallbackModel: candidate }));
+        if (candidate !== model) console.warn("THE_DOT_SEARCH_GEMINI_FALLBACK_SUCCEEDED", JSON.stringify({ primaryModel: model, fallbackModel: candidate }));
         break;
       }
 
@@ -211,12 +211,12 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
       let providerMessage = rawError;
       try { const parsed = JSON.parse(rawError); providerMessage = parsed.error?.message || parsed.message || rawError; } catch { /* retain provider message for diagnostics */ }
       lastFailure = "Gemini request failed (" + attempt.status + "): " + providerMessage.slice(0, 500);
-      console.error("THE_DOT_GEMINI_ERROR", JSON.stringify({ status: attempt.status, model: candidate, message: providerMessage.slice(0, 500) }));
+      console.error("THE_DOT_SEARCH_GEMINI_ERROR", JSON.stringify({ status: attempt.status, model: candidate, message: providerMessage.slice(0, 500) }));
 
       if (attempt.status === 401 || attempt.status === 403) break;
     } catch (error) {
       lastFailure = error instanceof Error ? error.message : "Gemini request failed.";
-      console.error("THE_DOT_GEMINI_ATTEMPT_FAILED", JSON.stringify({ model: candidate, message: lastFailure.slice(0, 300) }));
+      console.error("THE_DOT_SEARCH_GEMINI_ATTEMPT_FAILED", JSON.stringify({ model: candidate, message: lastFailure.slice(0, 300) }));
     }
   }
 
@@ -226,9 +226,9 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
         const material = source.excerpt || "No abstract or excerpt was supplied by this provider.";
         return "[" + (index + 1) + "] [" + source.title + "](" + source.url + ") — " + source.publisher + "\n" + material;
       }).join("\n\n");
-      console.warn("THE_DOT_RETURNING_RESEARCH_ONLY_FALLBACK", JSON.stringify({ mode, sourceCount: selectedSources.length }));
+      console.warn("THE_DOT_SEARCH_RETURNING_RESEARCH_ONLY_FALLBACK", JSON.stringify({ mode, sourceCount: selectedSources.length }));
       return {
-        answer: "## Research material collected — AI synthesis unavailable\n\nTHE DOT retrieved the following material, but its AI answer service is currently unavailable or rate-limited. This is a source digest, not a generated analysis; review the original sources before drawing conclusions.\n\n" + digest,
+        answer: "## Research material collected — AI synthesis unavailable\n\nTHE DOT Search retrieved the following material, but its AI answer service is currently unavailable or rate-limited. This is a source digest, not a generated analysis; review the original sources before drawing conclusions.\n\n" + digest,
         sources: selectedSources.map(({ title, url, publisher }) => ({ title, url, publisher })),
         researchStatus: { searched: true, sourceCount: selectedSources.length, providers: retrieval.providers }
       };
