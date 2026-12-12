@@ -1,6 +1,6 @@
-# THE DOT Search — Search & Research Engine
+# THE DOT Search Search — Search & Research Engine
 
-THE DOT Search is an independent search and thinking space for exploring questions, evidence, ideas, and competing perspectives.
+THE DOT Search Search is an independent search and thinking space for exploring questions, evidence, ideas, and competing perspectives.
 
 ## Current experience
 
@@ -73,4 +73,4 @@ The site publishes canonical metadata, Open Graph and Twitter metadata, structur
 
 ## Deployment safety
 
-This repository is independent from the original THE DOT Search website. Keep it separate. Test changes in a preview environment before promoting them to production.
+This repository is independent from the original THE DOT Search Search website. Keep it separate. Test changes in a preview environment before promoting them to production.
