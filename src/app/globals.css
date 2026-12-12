@@ -148,3 +148,16 @@ footer.site-footer .social-icon{width:38px;height:38px;display:inline-flex;align
 footer.site-footer .social-icon svg{width:18px;height:18px;display:block;fill:currentColor}
 footer.site-footer .social-icon:hover{background:var(--surface-alt);border-color:var(--accent);transform:translateY(-2px)}
 footer.site-footer .social-icon:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+
+/* Share individual research answers */
+.answer-share{display:flex;align-items:center;flex-wrap:wrap;gap:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:15px 16px;margin:-10px 0 30px}
+.answer-share-heading{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}
+.answer-share-heading strong{font:10px 'DM Mono',monospace;letter-spacing:.12em;color:var(--muted)}
+.answer-share-heading span{font-size:11px;color:var(--muted);line-height:1.45}
+.answer-share-main{border:0;border-radius:30px;background:var(--accent);color:var(--accent-contrast);padding:10px 16px;font-size:12px;font-weight:600;cursor:pointer}
+.answer-share-socials{display:flex;gap:7px;flex-wrap:wrap}
+.answer-share-socials a{border:1px solid var(--line);border-radius:30px;background:var(--surface);color:var(--ink);padding:8px 11px;font-size:11px;text-decoration:none}
+.answer-share-socials a:hover{background:var(--surface-alt);border-color:var(--accent)}
+.answer-share button:focus-visible,.answer-share a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.answer-share{align-items:flex-start}.answer-share-heading{flex-basis:100%}.answer-share-main{width:100%}.answer-share-socials{width:100%}.answer-share-socials a{flex:1;text-align:center}}
