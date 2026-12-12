@@ -166,3 +166,19 @@ footer.site-footer .social-icon:focus-visible{outline:2px solid var(--accent);ou
 /* Clear, accessible feedback for empty or too-short searches. */
 .input-validation{margin:9px 0 0;color:#b34b30;font-size:12px;line-height:1.5}
 :root[data-theme="dark"] .input-validation{color:#e0a16d}
+
+/* Extra-small phone layout: keep the search controls and mode labels comfortable. */
+@media(max-width:380px){
+  .shell{padding-left:14px;padding-right:14px}
+  .hero{margin-top:58px}
+  h1{font-size:48px}
+  .mode-grid{gap:7px}
+  .mode-card{padding:9px;min-height:70px}
+  .mode-card>span{font-size:11px}
+  .mode-card small{font-size:9px}
+  .search{gap:8px}
+  .search button{width:40px;height:40px}
+  .daily-prompt{padding:15px;font-size:17px}
+  .result-actions{gap:7px}
+  .result-actions button{padding:8px 10px}
+}
