@@ -1,4 +1,4 @@
-name: THE DOT CI
+name: THE DOT Search CI
 
 on:
   push:
