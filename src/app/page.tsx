@@ -158,7 +158,7 @@ export default function Home() {
     <main className="shell" data-theme={theme}>
       <a className="skip-link" href="#main-content">Skip to search</a>
       <header className="topline">
-        <Link className="brand" href="/" aria-label="THE DOT Search Search home"><span className="mark">●</span><span>THE DOT Search Search</span></Link>
+        <Link className="brand" href="/" aria-label="THE DOT Search home"><span className="mark">●</span><span>THE DOT Search</span></Link>
         <div className="top-actions"><span className="topnote">AN INDEPENDENT SEARCH & THINKING SPACE</span><button className="theme-toggle" type="button" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-label={"Switch to " + (theme === "light" ? "dark" : "light") + " theme"}><span aria-hidden="true">{theme === "light" ? "◐" : "☼"}</span>{theme === "light" ? "DARK" : "LIGHT"}</button></div>
       </header>
 
