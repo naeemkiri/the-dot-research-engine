@@ -161,3 +161,8 @@ footer.site-footer .social-icon:focus-visible{outline:2px solid var(--accent);ou
 .answer-share-socials a:hover{background:var(--surface-alt);border-color:var(--accent)}
 .answer-share button:focus-visible,.answer-share a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){.answer-share{align-items:flex-start}.answer-share-heading{flex-basis:100%}.answer-share-main{width:100%}.answer-share-socials{width:100%}.answer-share-socials a{flex:1;text-align:center}}
+
+
+/* Clear, accessible feedback for empty or too-short searches. */
+.input-validation{margin:9px 0 0;color:#b34b30;font-size:12px;line-height:1.5}
+:root[data-theme="dark"] .input-validation{color:#e0a16d}
