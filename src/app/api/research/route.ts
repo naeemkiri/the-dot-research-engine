@@ -26,9 +26,9 @@ export async function POST(request: NextRequest) {
     const statusMatch = message.match(/Gemini request failed \((\d{3})\)/);
     const providerStatus = statusMatch ? Number(statusMatch[1]) : 0;
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError" || /aborted|timed out/i.test(message));
-    let safeMessage = "THE DOT Search Search could not complete this request. Please try again.";
+    let safeMessage = "THE DOT Search could not complete this request. Please try again.";
     if (timedOut) safeMessage = "This research request took too long. Try Quick mode or a more focused question.";
-    else if (message.includes("not configured")) safeMessage = "THE DOT Search Search's AI key is missing. Add GEMINI_API_KEY in the Vercel Production environment, then redeploy.";
+    else if (message.includes("not configured")) safeMessage = "THE DOT Search's AI key is missing. Add GEMINI_API_KEY in the Vercel Production environment, then redeploy.";
     else if (providerStatus === 400 || providerStatus === 404) safeMessage = "Google rejected the Gemini request or model. Check the configured model and request settings.";
     else if (providerStatus === 401 || providerStatus === 403) safeMessage = "Google rejected the Gemini API key or denied access. Check the key and API access in Google AI Studio.";
     else if (providerStatus === 429) safeMessage = "Google Gemini may have reached a free-tier quota or rate limit. Check AI Studio's Rate limits page for this project.";
