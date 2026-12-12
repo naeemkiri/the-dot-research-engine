@@ -23,8 +23,8 @@ function decodeHtml(value: string): string {
 }
 
 function parseDuckDuckGoResults(html: string): ResearchSource[] {
-  const links = [...html.matchAll(/<a\\b([^>]*class=["'][^"']*(?:result__a|result-link)[^"']*["'][^>]*)>([\\s\\S]*?)<\\/a>/gi)];
-  const snippets = [...html.matchAll(/<(?:a|td)\\b[^>]*class=["'][^"']*(?:result__snippet|result-snippet)[^"']*["'][^>]*>([\\s\\S]*?)<\\/(?:a|td)>/gi)];
+  const links = [...html.matchAll(/<a\b([^>]*class=["'][^"']*(?:result__a|result-link)[^"']*["'][^>]*)>([\s\S]*?)<\/a>/gi)];
+  const snippets = [...html.matchAll(/<(?:a|td)\b[^>]*class=["'][^"']*(?:result__snippet|result-snippet)[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|td)>/gi)];
   return links.slice(0, 8).flatMap((match, index) => {
     const href = match[1].match(/href=["']([^"']+)["']/i)?.[1];
     if (!href) return [];
@@ -34,9 +34,9 @@ function parseDuckDuckGoResults(html: string): ResearchSource[] {
       const redirect = parsed.searchParams.get("uddg");
       if (redirect) url = redirect;
     } catch { return []; }
-    if (!/^https?:\\/\\//i.test(url)) return [];
+    if (!/^https?:\/\//i.test(url)) return [];
     let publisher = "Web result";
-    try { publisher = new URL(url).hostname.replace(/^www\\./, ""); } catch { /* Keep fallback label. */ }
+    try { publisher = new URL(url).hostname.replace(/^www\./, ""); } catch { /* Keep fallback label. */ }
     return [{
       title: decodeHtml(match[2]),
       url,
