@@ -22,32 +22,54 @@ function decodeHtml(value: string): string {
     .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-async function searchDuckDuckGo(question: string): Promise<ResearchSource[]> {
-  const params = new URLSearchParams({ q: question });
-  const response = await fetch("https://html.duckduckgo.com/html/?" + params, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; TheDotResearchEngine/2.2; +https://thedotsearch.vercel.app)", "Accept": "text/html,application/xhtml+xml" },
-    cache: "no-store", signal: AbortSignal.timeout(5500)
-  });
-  if (!response.ok) return [];
-  const html = await response.text();
-  const links = [...html.matchAll(/<a\b([^>]*class="[^"]*result__a[^"]*"[^>]*)>([\s\S]*?)<\/a>/gi)];
-  const snippets = [...html.matchAll(/<a\b[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/gi)];
-  return links.slice(0, 6).flatMap((match, index) => {
-    const href = match[1].match(/href="([^"]+)"/i)?.[1];
+function parseDuckDuckGoResults(html: string): ResearchSource[] {
+  const links = [...html.matchAll(/<a\\b([^>]*class=["'][^"']*(?:result__a|result-link)[^"']*["'][^>]*)>([\\s\\S]*?)<\\/a>/gi)];
+  const snippets = [...html.matchAll(/<(?:a|td)\\b[^>]*class=["'][^"']*(?:result__snippet|result-snippet)[^"']*["'][^>]*>([\\s\\S]*?)<\\/(?:a|td)>/gi)];
+  return links.slice(0, 8).flatMap((match, index) => {
+    const href = match[1].match(/href=["']([^"']+)["']/i)?.[1];
     if (!href) return [];
     let url = decodeHtml(href);
     try {
-      const parsed = new URL(url, "https://html.duckduckgo.com");
+      const parsed = new URL(url, "https://lite.duckduckgo.com");
       const redirect = parsed.searchParams.get("uddg");
       if (redirect) url = redirect;
     } catch { return []; }
-    if (!/^https?:\/\//i.test(url)) return [];
+    if (!/^https?:\\/\\//i.test(url)) return [];
+    let publisher = "Web result";
+    try { publisher = new URL(url).hostname.replace(/^www\\./, ""); } catch { /* Keep fallback label. */ }
     return [{
-      title: decodeHtml(match[2]), url,
-      publisher: (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "Web result"; } })(),
+      title: decodeHtml(match[2]),
+      url,
+      publisher,
       excerpt: snippets[index] ? decodeHtml(snippets[index][1]) : "Web search result. Open the page to review the original material."
     }];
   }).filter((item) => item.title.length > 0);
+}
+
+async function searchDuckDuckGo(question: string): Promise<ResearchSource[]> {
+  const params = new URLSearchParams({ q: question });
+  const endpoints = [
+    "https://html.duckduckgo.com/html/?",
+    "https://lite.duckduckgo.com/lite/?"
+  ];
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint + params, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; TheDotResearchEngine/2.3; +https://thedotsearch.vercel.app)",
+          "Accept": "text/html,application/xhtml+xml"
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4500)
+      });
+      if (!response.ok) continue;
+      const results = parseDuckDuckGoResults(await response.text());
+      if (results.length) return results;
+    } catch {
+      // Try the lightweight endpoint when the primary endpoint is blocked or unavailable.
+    }
+  }
+  return [];
 }
 
 async function searchWikipedia(question: string): Promise<ResearchSource[]> {
