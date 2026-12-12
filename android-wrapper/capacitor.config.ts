@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.itzkeyde.thedot',
-  appName: 'THE DOT',
+  appName: 'THE DOT Search',
   webDir: 'www',
   server: {
     url: 'https://thedotsearch.vercel.app',
