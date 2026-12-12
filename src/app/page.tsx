@@ -145,6 +145,19 @@ export default function Home() {
     setSavedCurrent(true);
   }
 
+  async function shareSite() {
+    const shareData = { title: "THE DOT Search", text: "Explore ideas, investigate evidence, and think beyond the obvious.", url: window.location.origin };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(shareData.url);
+        setCopied(true);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name !== "AbortError") setError("Sharing is not available here. Copy the website link to share it.");
+    }
+  }
+
   function openSaved(item: SavedItem) {
     setQuestion(item.question);
     setMode(item.mode);
@@ -264,6 +277,19 @@ export default function Home() {
         )}
       </section>
 
+      <section className="social-share" aria-label="Follow and share THE DOT Search">
+        <div className="social-follow">
+          <span className="social-label">FOLLOW THE CREATOR</span>
+          <a href="https://www.instagram.com/itzkeyde/" target="_blank" rel="noreferrer">Instagram · @itzkeyde ↗</a>
+        </div>
+        <div className="social-actions">
+          <span className="social-label">SHARE THE DOT</span>
+          <button type="button" onClick={() => void shareSite()}>Share ↗</button>
+          <a href={`https://wa.me/?text=${encodeURIComponent("Explore THE DOT Search: " + (typeof window !== "undefined" ? window.location.origin : "https://thedotsearch.vercel.app"))}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
+          <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer">Facebook ↗</a>
+          <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("Explore ideas with THE DOT Search")}&url=${encodeURIComponent("https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer">X ↗</a>
+        </div>
+      </section>
       <footer><span>Project by ITZKEYDE</span><span>THINK DEEPER. QUESTION MORE. FIND YOUR DOT.</span></footer>
     </main>
   );
