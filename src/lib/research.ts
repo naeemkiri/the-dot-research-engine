@@ -5,7 +5,7 @@ type ProviderName = "DuckDuckGo" | "Wikipedia" | "Crossref" | "OpenAlex";
 type ProviderReport = { name: ProviderName; status: "ok" | "empty" | "unavailable"; count: number };
 
 const CORE_PROMPT = [
-  "You are THE DOT Search Search, an independent search and philosophical research assistant.",
+  "You are THE DOT, an independent search and philosophical research assistant.",
   "Be clear, curious, precise and intellectually honest.",
   "Distinguish documented evidence, reasoned interpretation and unproven hypotheses.",
   "Never invent quotations, studies, authors, citations, source titles or URLs.",
@@ -122,6 +122,25 @@ async function searchOpenAlex(question: string): Promise<ResearchSource[]> {
     }));
 }
 
+function researchTerms(value: string): string[] {
+  const ignored = new Set(["about", "after", "also", "among", "because", "been", "being", "between", "could", "does", "doing", "from", "have", "into", "just", "more", "most", "other", "should", "some", "than", "that", "their", "them", "then", "there", "these", "they", "this", "those", "through", "under", "very", "what", "when", "where", "which", "while", "with", "would", "your", "why", "how", "who", "whose", "what", "when", "where", "which", "will", "does", "are", "was", "were", "the", "and", "for", "not", "but", "you", "can", "its"]);
+  return [...new Set((value.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter((term) => !ignored.has(term)))];
+}
+
+function scoreSourceRelevance(question: string, source: ResearchSource): number {
+  const terms = researchTerms(question);
+  if (!terms.length) return 1;
+  const titleTerms = new Set(researchTerms(source.title));
+  const materialTerms = new Set(researchTerms(source.excerpt));
+  const titleHits = terms.filter((term) => titleTerms.has(term)).length;
+  const materialHits = terms.filter((term) => materialTerms.has(term)).length;
+  // A matching title is the strongest signal; abstracts/snippets can rescue
+  // relevant scholarly records whose titles use a related phrase.
+  const titleRatio = titleHits / terms.length;
+  const materialRatio = materialHits / terms.length;
+  return titleRatio * 0.75 + materialRatio * 0.25;
+}
+
 async function retrieveSources(question: string): Promise<{ sources: ResearchSource[]; providers: ProviderReport[] }> {
   const tasks: Array<{ name: ProviderName; run: () => Promise<ResearchSource[]> }> = [
     { name: "DuckDuckGo", run: () => searchDuckDuckGo(question) },
@@ -149,7 +168,21 @@ async function retrieveSources(question: string): Promise<{ sources: ResearchSou
       if (!unique.has(parsed.href)) unique.set(parsed.href, { ...source, url: parsed.href });
     } catch { /* Ignore malformed provider URLs. */ }
   }
-  return { sources: [...unique.values()].slice(0, 14), providers };
+  const ranked = [...unique.values()]
+    .map((source) => ({ source, score: scoreSourceRelevance(question, source) }))
+    .filter(({ source, score }) => {
+      const terms = researchTerms(question);
+      const titleHits = terms.filter((term) => new Set(researchTerms(source.title)).has(term)).length;
+      const excerptHits = terms.filter((term) => new Set(researchTerms(source.excerpt)).has(term)).length;
+      // Require a meaningful title match, or stronger support from the retrieved
+      // snippet/abstract. This drops unrelated search-engine and index noise.
+      return score >= 0.22 && (titleHits > 0 || excerptHits / Math.max(terms.length, 1) >= 0.34);
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 14)
+    .map(({ source }) => source);
+  console.info("THE_DOT_SEARCH_SEARCH_RELEVANCE_FILTER", JSON.stringify({ candidates: unique.size, retained: ranked.length }));
+  return { sources: ranked, providers };
 }
 
 function modeInstructions(mode: Mode): string {
@@ -228,7 +261,7 @@ export async function generateAnswer(question: string, mode: Mode): Promise<{
       }).join("\n\n");
       console.warn("THE_DOT_SEARCH_SEARCH_RETURNING_RESEARCH_ONLY_FALLBACK", JSON.stringify({ mode, sourceCount: selectedSources.length }));
       return {
-        answer: "## Research material collected — AI synthesis unavailable\n\nTHE DOT Search Search retrieved the following material, but its AI answer service is currently unavailable or rate-limited. This is a source digest, not a generated analysis; review the original sources before drawing conclusions.\n\n" + digest,
+        answer: "## Research material collected — AI synthesis unavailable\n\nTHE DOT retrieved the following material, but its AI answer service is currently unavailable or rate-limited. This is a source digest, not a generated analysis; review the original sources before drawing conclusions.\n\n" + digest,
         sources: selectedSources.map(({ title, url, publisher }) => ({ title, url, publisher })),
         researchStatus: { searched: true, sourceCount: selectedSources.length, providers: retrieval.providers }
       };
