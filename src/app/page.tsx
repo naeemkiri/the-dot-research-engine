@@ -174,6 +174,36 @@ export default function Home() {
     }
   }
 
+  function getAnswerShareText() {
+    if (!result) return "";
+    const references = result.sources.length
+      ? "\\n\\nReferences:\\n" + result.sources.map((source) => source.title + " — " + source.url).join("\\n")
+      : "";
+    return question + "\\n\\n" + result.answer + references + "\\n\\nExplore more with THE DOT Search: " + window.location.origin;
+  }
+
+  async function shareAnswer() {
+    if (!result) return;
+    const shareText = getAnswerShareText();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "THE DOT Search — " + question, text: shareText, url: window.location.origin });
+      } else {
+        await navigator.clipboard.writeText(shareText);
+        setCopied(true);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name !== "AbortError") {
+        try {
+          await navigator.clipboard.writeText(shareText);
+          setCopied(true);
+        } catch {
+          setError("Sharing is not available in this browser. You can copy the answer instead.");
+        }
+      }
+    }
+  }
+
   function saveToLibrary() {
     if (!result) return;
     const item: SavedItem = { question, answer: result.answer, sources: result.sources, mode: result.mode, at: Date.now() };
@@ -252,6 +282,19 @@ export default function Home() {
               <button type="button" onClick={saveToLibrary}>{savedCurrent ? "Saved to library ✓" : "Save to library +"}</button>
               <button type="button" onClick={() => { setResult(null); setQuestion(""); }}>New question +</button>
             </div>
+            <section className="answer-share" aria-label="Share this answer">
+              <div className="answer-share-heading">
+                <strong>SHARE THIS ANSWER</strong>
+                <span>Send this question, response and references to others.</span>
+              </div>
+              <button className="answer-share-main" type="button" onClick={() => void shareAnswer()}>↗ Share answer</button>
+              <div className="answer-share-socials">
+                <a href={"https://wa.me/?text=" + encodeURIComponent(getAnswerShareText())} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a href={"https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">Facebook</a>
+                <a href={"https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">LinkedIn</a>
+                <a href={"https://twitter.com/intent/tweet?text=" + encodeURIComponent(question + " — Explore with THE DOT Search") + "&url=" + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">X</a>
+              </div>
+            </section>
 
             {result.researchStatus?.searched && (
               <section className="coverage" aria-label="Research source coverage">
