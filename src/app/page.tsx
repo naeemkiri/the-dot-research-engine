@@ -12,12 +12,36 @@ type HistoryItem = { question: string; mode: Mode; at: number };
 type SavedItem = { question: string; answer: string; sources: Source[]; mode: Mode; at: number };
 
 const prompts = [
-  "What is consciousness?",
-  "Is the self an illusion?",
+  "What is consciousness, and why does it matter?",
+  "Is the self an illusion or an evolving story?",
   "Can truth exist without perspective?",
   "What makes a life meaningful?",
   "Does technology change what it means to be human?",
-  "Can science explain subjective experience?"
+  "Can science explain subjective experience?",
+  "How do our beliefs shape what we notice?",
+  "Can artificial intelligence ever understand meaning?",
+  "What is the difference between knowledge and wisdom?",
+  "Does freedom require responsibility?",
+  "How does memory shape personal identity?",
+  "Can progress exist without a cost?",
+  "What makes an argument genuinely convincing?",
+  "Is certainty ever possible?",
+  "How should society balance privacy and security?",
+  "Can empathy change the course of history?",
+  "What do we owe future generations?",
+  "Does language limit the way we think?",
+  "When does convenience make life worse?",
+  "Can creativity be taught?",
+  "What is the relationship between power and truth?",
+  "How do algorithms influence human choice?",
+  "Is equality the same as fairness?",
+  "What can silence teach us?",
+  "Can a society thrive without trust?",
+  "How should we measure a meaningful success?",
+  "What makes a source trustworthy?",
+  "Are humans becoming more connected or more isolated?",
+  "Can science and philosophy answer different parts of the same question?",
+  "What does it mean to live well?"
 ];
 
 const modes: { id: Mode; label: string; description: string }[] = [
@@ -46,8 +70,13 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   const [savedCurrent, setSavedCurrent] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [dailyDate, setDailyDate] = useState(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date()));
 
-  const dailyPrompt = useMemo(() => prompts[(new Date().getUTCDate() + new Date().getUTCMonth()) % prompts.length], []);
+  const dailyPrompt = useMemo(() => {
+    const [year, month, day] = dailyDate.split("-").map(Number);
+    const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    return prompts[dayNumber % prompts.length];
+  }, [dailyDate]);
   const questionPath = useMemo(() => [
     "What assumptions shape " + question.trim().replace(/[?!.]+$/, "") + "?",
     "What evidence would strengthen or challenge this idea?",
@@ -57,6 +86,14 @@ export default function Home() {
     "What remains unknown about " + question.trim().replace(/[?!.]+$/, "") + "?",
     "What discovery could change our understanding of this question?"
   ], [question]);
+
+  useEffect(() => {
+    const refreshDailyPrompt = () => {
+      setDailyDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date()));
+    };
+    const interval = window.setInterval(refreshDailyPrompt, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     try {
@@ -196,7 +233,7 @@ export default function Home() {
 
         {!result && !error && !loading && (
           <div className="discovery">
-            <div className="section-kicker">TODAY&apos;S DOT SEARCH SEARCH <span>·</span> A QUESTION TO EXPLORE</div>
+            <div className="section-kicker">TODAY&apos;S DOT SEARCH <span>·</span> A QUESTION TO EXPLORE</div>
             <button className="daily-prompt" onClick={() => setQuestion(dailyPrompt)}>{dailyPrompt}<span>↗</span></button>
             <div className="suggestions"><span>START WITH AN IDEA</span>{prompts.slice(0, 4).map((p) => <button key={p} type="button" onClick={() => setQuestion(p)}>{p}</button>)}</div>
           </div>
