@@ -280,7 +280,10 @@ export default function Home() {
       <section className="social-share" aria-label="Follow and share THE DOT Search">
         <div className="social-follow">
           <span className="social-label">FOLLOW THE CREATOR</span>
+          <a href="https://www.facebook.com/itzkeyde" target="_blank" rel="noreferrer">Facebook · ITZKEYDE ↗</a>
           <a href="https://www.instagram.com/itzkeyde/" target="_blank" rel="noreferrer">Instagram · @itzkeyde ↗</a>
+          <a href="https://www.linkedin.com/in/itskeyde/" target="_blank" rel="noreferrer">LinkedIn · itskeyde ↗</a>
+          <a href="https://www.youtube.com/@itzkeyde" target="_blank" rel="noreferrer">YouTube · @itzkeyde ↗</a>
         </div>
         <div className="social-actions">
           <span className="social-label">SHARE THE DOT</span>
