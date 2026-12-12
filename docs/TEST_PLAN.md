@@ -1,4 +1,4 @@
-# THE DOT — Test Plan
+# THE DOT Search — Test Plan
 
 ## Local and preview smoke tests
 
@@ -39,7 +39,7 @@
 - No secrets committed.
 - Research results include clickable source URLs.
 - Weak or conflicting evidence is disclosed.
-- Existing production THE DOT site remains unchanged until separately approved.
+- Existing production THE DOT Search site remains unchanged until separately approved.
 
 ## Known limitations
 
