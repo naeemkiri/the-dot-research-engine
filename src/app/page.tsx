@@ -106,7 +106,7 @@ export default function Home() {
         body: JSON.stringify({ question: clean, mode: nextMode })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "THE DOT could not complete this request.");
+      if (!response.ok) throw new Error(data.error || "THE DOT Search could not complete this request.");
       setResult({ ...data, mode: nextMode });
       setHistory((items) => [{ question: clean, mode: nextMode, at: Date.now() }, ...items.filter((item) => item.question !== clean)].slice(0, 8));
     } catch (err) {
@@ -158,7 +158,7 @@ export default function Home() {
     <main className="shell" data-theme={theme}>
       <a className="skip-link" href="#main-content">Skip to search</a>
       <header className="topline">
-        <Link className="brand" href="/" aria-label="THE DOT home"><span className="mark">●</span><span>THE DOT</span></Link>
+        <Link className="brand" href="/" aria-label="THE DOT Search home"><span className="mark">●</span><span>THE DOT Search</span></Link>
         <div className="top-actions"><span className="topnote">AN INDEPENDENT SEARCH & THINKING SPACE</span><button className="theme-toggle" type="button" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-label={"Switch to " + (theme === "light" ? "dark" : "light") + " theme"}><span aria-hidden="true">{theme === "light" ? "◐" : "☼"}</span>{theme === "light" ? "DARK" : "LIGHT"}</button></div>
       </header>
 
@@ -168,7 +168,7 @@ export default function Home() {
         <p className="intro">Not just answers. A place to investigate ideas, examine evidence, and see a question from more than one side.</p>
 
         <form className="search" onSubmit={submit}>
-          <label className="sr-only" htmlFor="question">Ask THE DOT</label>
+          <label className="sr-only" htmlFor="question">Ask THE DOT Search Search</label>
           <input id="question" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="What are you trying to understand?" maxLength={1200} />
           <button type="submit" disabled={loading || question.trim().length < 3} aria-label="Search">{loading ? <span className="spinner" /> : "→"}</button>
         </form>
@@ -183,7 +183,7 @@ export default function Home() {
 
         {!result && !error && !loading && (
           <div className="discovery">
-            <div className="section-kicker">TODAY&apos;S DOT <span>·</span> A QUESTION TO EXPLORE</div>
+            <div className="section-kicker">TODAY&apos;S DOT SEARCH <span>·</span> A QUESTION TO EXPLORE</div>
             <button className="daily-prompt" onClick={() => setQuestion(dailyPrompt)}>{dailyPrompt}<span>↗</span></button>
             <div className="suggestions"><span>START WITH AN IDEA</span>{prompts.slice(0, 4).map((p) => <button key={p} type="button" onClick={() => setQuestion(p)}>{p}</button>)}</div>
           </div>
@@ -194,7 +194,7 @@ export default function Home() {
 
         {result && (
           <article className="result" aria-live="polite">
-            <div className="result-head"><span>THE DOT RESPONSE</span><span>{modes.find((m) => m.id === result.mode)?.label.toUpperCase()}</span></div>
+            <div className="result-head"><span>THE DOT Search RESPONSE</span><span>{modes.find((m) => m.id === result.mode)?.label.toUpperCase()}</span></div>
             <h2 className="result-question">{question}</h2>
             <div className="answer">{result.answer}</div>
             <div className="result-actions">
@@ -241,7 +241,7 @@ export default function Home() {
             </section>
 
             <div className="followups"><h2>KEEP EXPLORING</h2><div>{followUps.map((p) => <button type="button" key={p} onClick={() => askFollowUp(p)}>{p} ↗</button>)}</div></div>
-            <p className="disclaimer">THE DOT can make mistakes. Check original sources, and distinguish evidence from interpretation.</p>
+            <p className="disclaimer">THE DOT Search can make mistakes. Check original sources, and distinguish evidence from interpretation.</p>
           </article>
         )}
 
