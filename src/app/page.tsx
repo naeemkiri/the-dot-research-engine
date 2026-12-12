@@ -47,7 +47,7 @@ const prompts = [
 const modes: { id: Mode; label: string; description: string }[] = [
   { id: "quick", label: "Quick", description: "A concise, direct starting point." },
   { id: "deep", label: "Deep Research", description: "A fuller exploration with retrieved references." },
-  { id: "perspective", label: "Perspectives", description: "Compare competing viewpoints and their assumptions." },
+  { id: "perspective", label: "Evidence & Perspectives", description: "Separate evidence, competing views and what remains unknown." },
   { id: "philosophy", label: "Philosophy", description: "Reason through the idea without claiming a web search." }
 ];
 
@@ -282,6 +282,7 @@ export default function Home() {
           <article className="result" aria-live="polite">
             <div className="result-head"><span>THE DOT Search RESPONSE</span><span>{modes.find((m) => m.id === result.mode)?.label.toUpperCase()}</span></div>
             <h2 className="result-question">{question}</h2>
+            <div className="evidence-intro"><strong>EVIDENCE &amp; PERSPECTIVES</strong><span>Look for what is established, what sources support, where interpretations differ, and what remains uncertain.</span></div>
             <div className="answer">{result.answer}</div>
             <div className="result-actions">
               <button type="button" onClick={() => void copyAnswer()}>{copied ? "Copied" : "Copy answer ↗"}</button>
