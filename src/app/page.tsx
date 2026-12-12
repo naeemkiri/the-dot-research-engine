@@ -278,20 +278,18 @@ export default function Home() {
       </section>
 
       <footer className="site-footer">
-        <section className="social-share" aria-label="Follow and share THE DOT Search">
-          <div className="social-follow">
-            <span className="social-label">FOLLOW THE CREATOR</span>
-            <a href="https://www.facebook.com/itzkeyde" target="_blank" rel="noreferrer">Facebook · ITZKEYDE ↗</a>
-            <a href="https://www.instagram.com/itzkeyde/" target="_blank" rel="noreferrer">Instagram · @itzkeyde ↗</a>
-            <a href="https://www.linkedin.com/in/itskeyde/" target="_blank" rel="noreferrer">LinkedIn · itskeyde ↗</a>
-            <a href="https://www.youtube.com/@itzkeyde" target="_blank" rel="noreferrer">YouTube · @itzkeyde ↗</a>
+        <section className="social-share" aria-label="Social links and sharing">
+          <div className="social-follow" aria-label="Follow ITZKEYDE">
+            <a className="social-icon" href="https://www.facebook.com/itzkeyde" target="_blank" rel="noreferrer" aria-label="ITZKEYDE on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V13h2.7v8z"/></svg></a>
+            <a className="social-icon" href="https://www.instagram.com/itzkeyde/" target="_blank" rel="noreferrer" aria-label="ITZKEYDE on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.7" r="1.2"/></svg></a>
+            <a className="social-icon" href="https://www.linkedin.com/in/itskeyde/" target="_blank" rel="noreferrer" aria-label="ITZKEYDE on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM3.7 10h3v10h-3zM9 10h2.9v1.4h.1a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.7 2 3.7 4.6V20h-3v-5c0-1.2 0-2.7-1.7-2.7s-2 1.3-2 2.6V20H9z"/></svg></a>
+            <a className="social-icon" href="https://www.youtube.com/@itzkeyde" target="_blank" rel="noreferrer" aria-label="ITZKEYDE on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.5 15.5v-7l6 3.5z"/></svg></a>
           </div>
-          <div className="social-actions">
-            <span className="social-label">SHARE THE DOT</span>
-            <button type="button" onClick={() => void shareSite()}>Share ↗</button>
-            <a href={`https://wa.me/?text=${encodeURIComponent("Explore THE DOT Search: " + (typeof window !== "undefined" ? window.location.origin : "https://thedotsearch.vercel.app"))}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
-            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer">Facebook ↗</a>
-            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("Explore ideas with THE DOT Search")}&url=${encodeURIComponent("https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer">X ↗</a>
+          <div className="social-actions" aria-label="Share THE DOT Search">
+            <button className="social-icon" type="button" onClick={() => void shareSite()} aria-label="Share THE DOT Search" title="Share THE DOT"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" strokeWidth="2"/><path d="m8.6 10.6 6.8-4M8.6 13.4l6.8 4" fill="none" stroke="currentColor" strokeWidth="2"/></svg></button>
+            <a className="social-icon" href={`https://wa.me/?text=${encodeURIComponent("Explore THE DOT Search: https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.5-4.9a8.4 8.4 0 1 1 16-3.9Z" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4 0 .6.6 1 1.4 1.7 2.4 2.2.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .5-.3 1.2-.8 1.5-.5.4-1.1.6-1.8.4-1.1-.2-2.5-.9-3.8-2.1-1.1-1-2-2.3-2.3-3.3-.3-.9 0-1.7.3-2.1Z"/></svg></a>
+            <a className="social-icon" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer" aria-label="Share on Facebook" title="Facebook share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V13h2.7v8z"/></svg></a>
+            <a className="social-icon" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("Explore ideas with THE DOT Search")}&url=${encodeURIComponent("https://thedotsearch.vercel.app")}`} target="_blank" rel="noreferrer" aria-label="Share on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.7 5.6 22H2.5l7.3-8.4L1.8 2h6.4l4.4 6.6Zm-1.1 18h1.7L7.3 3.9H5.5Z"/></svg></a>
           </div>
         </section>
         <div className="footer-bottom"><span>Venture of ITZKEYDE</span><span>THINK DEEPER. QUESTION MORE. FIND YOUR DOT.</span></div>
