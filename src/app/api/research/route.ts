@@ -111,8 +111,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected server error.";
     console.error("THE_DOT_SEARCH_SEARCH_RESEARCH_REQUEST_ERROR", message.slice(0, 1200));
-    const statusMatch = message.match(/Gemini request failed \\((\\d{3})\\)/);
-    const providerStatus = statusMatch ? Number(statusMatch[1]) : 0;
+    const providerStatus = Number(message.match(/Gemini request failed \((\d{3})\)/)?.[1] || 0);
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError" || /aborted|timed out/i.test(message));
     let safeMessage = "THE DOT Search could not complete this request. Please try again.";
     if (timedOut) safeMessage = "This research request took too long. Try Quick mode or a more focused question.";
