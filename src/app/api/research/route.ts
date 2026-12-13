@@ -30,8 +30,7 @@ function jsonError(error: string, status: number, headers?: HeadersInit) {
 
 function clientKey(request: NextRequest) {
   const trustedAddress = request.headers.get("x-real-ip");
-  const forwardedAddress = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return trustedAddress || forwardedAddress || "unknown";
+  return trustedAddress || "unknown";
 }
 
 function checkRateLimit(key: string) {
