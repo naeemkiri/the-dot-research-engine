@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnswerMarkdown } from "@/components/answer-markdown";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Mode = "quick" | "deep" | "perspective" | "philosophy";
@@ -283,7 +284,7 @@ export default function Home() {
             <div className="result-head"><span>THE DOT Search RESPONSE</span><span>{modes.find((m) => m.id === result.mode)?.label.toUpperCase()}</span></div>
             <h2 className="result-question">{question}</h2>
             <div className="evidence-intro"><strong>EVIDENCE &amp; PERSPECTIVES</strong><span>Look for what is established, what sources support, where interpretations differ, and what remains uncertain.</span></div>
-            <div className="answer">{result.answer}</div>
+            <AnswerMarkdown content={result.answer} />
             <div className="result-actions">
               <button type="button" onClick={() => void copyAnswer()}>{copied ? "Copied" : "Copy answer ↗"}</button>
               <button type="button" onClick={saveToLibrary}>{savedCurrent ? "Saved to library ✓" : "Save to library +"}</button>

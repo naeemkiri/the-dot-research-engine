@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     default: "THE DOT Search — Search, Research & Explore Ideas",
     template: "%s | THE DOT Search"
   },
-  description: "THE DOT Search is an An independent space to explore questions, examine evidence, and compare perspectives.",
+  description: "THE DOT Search is an independent search and research space to explore questions, examine evidence, and compare perspectives.",
   applicationName: "THE DOT Search",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "THE DOT Search — Search, Research & Explore Ideas",
-    description: "Question. Explore. Understand. A space for deeper questions and discovery."
+    description: "Question. Explore. Understand. Investigate ideas, examine evidence, and discover new perspectives."
   }
 };
 
