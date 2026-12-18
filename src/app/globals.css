@@ -9,7 +9,7 @@ button{color:inherit}
 .skip-link{position:absolute;left:-9999px;top:8px;background:var(--ink);color:white;padding:10px 14px;z-index:10}.skip-link:focus{left:12px}
 .topline{display:flex;align-items:center;gap:10px;font:500 12px 'DM Mono',monospace;letter-spacing:.13em}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.mark{font-size:17px}.topnote{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:.1em}
+.mark{position:relative;display:inline-block;width:24px;height:24px;flex:0 0 24px;font-size:0;border:1.7px solid currentColor;border-right-color:transparent;border-radius:50%;transform:rotate(-35deg)}.mark::before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:currentColor;left:7.5px;top:7.5px}.mark::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;right:-1px;top:1px}.topnote{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:.1em}
 .hero{width:min(790px,100%);margin:clamp(58px,10vh,112px) auto 70px}
 .eyebrow,.result-head,.section-kicker,.suggestions>span,.history-heading,.followups h2{font:11px 'DM Mono',monospace;letter-spacing:.14em;color:var(--muted)}
 h1{font-size:clamp(48px,8vw,86px);line-height:.99;letter-spacing:-.065em;font-weight:500;margin:23px 0}
